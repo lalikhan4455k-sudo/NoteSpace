@@ -1,0 +1,12 @@
+<?php
+require_once __DIR__.'/includes/bootstrap.php';require_login();$uid=current_user()['id'];
+$q=db()->prepare('SELECT COUNT(*) FROM notes WHERE user_id=?');$q->execute([$uid]);$noteCount=(int)$q->fetchColumn();
+$q=db()->prepare('SELECT COUNT(*) FROM folders WHERE user_id=?');$q->execute([$uid]);$folderCount=(int)$q->fetchColumn();
+$q=db()->prepare('SELECT COUNT(*) FROM notes WHERE user_id=? AND share_token IS NOT NULL');$q->execute([$uid]);$sharedCount=(int)$q->fetchColumn();
+$q=db()->prepare('SELECT n.*,f.name folder_name FROM notes n LEFT JOIN folders f ON f.id=n.folder_id WHERE n.user_id=? ORDER BY n.updated_at DESC LIMIT 6');$q->execute([$uid]);$notes=$q->fetchAll();
+$pageTitle='Overview';require __DIR__.'/includes/header.php';?>
+<div class="page-head"><div><div class="eyebrow">YOUR PERSONAL WORKSPACE</div><h1>Good to see you, <?=e(explode(' ',current_user()['name'])[0])?>.</h1><p>A little clarity goes a long way. What would you like to capture today?</p></div><a class="btn-primary" href="<?=e(url('note-edit.php'))?>">＋ Create a note</a></div>
+<div class="stats-grid"><div class="stat-card"><div><small>Total notes</small><strong><?=$noteCount?></strong></div><span class="stat-icon">▤</span></div><div class="stat-card"><div><small>Folders</small><strong><?=$folderCount?></strong></div><span class="stat-icon">▧</span></div><div class="stat-card"><div><small>Shared notes</small><strong><?=$sharedCount?></strong></div><span class="stat-icon">↗</span></div></div>
+<div class="section-row"><h2>Recently updated</h2><a class="text-link" href="<?=e(url('notes.php'))?>">View all notes →</a></div>
+<?php if($notes):?><div class="notes-grid"><?php foreach($notes as $n):?><article class="note-card"><div class="note-top"><span class="note-dot"></span><span class="privacy"><?=$n['share_token']?'Public link':'Private'?></span></div><h3><?=e($n['title'])?></h3><p><?=e(excerpt($n['content']))?></p><div class="note-meta"><span><?=e($n['folder_name']??'Unfiled')?> · <?=date('M j, Y',strtotime($n['updated_at']))?></span><a href="<?=e(url('note-edit.php?id='.$n['id']))?>">Open →</a></div></article><?php endforeach;?></div><?php else:?><div class="empty-state"><div class="empty-icon">✎</div><h3>Your workspace starts here</h3><p>Create your first note and give your ideas a place to grow.</p><a class="btn-primary" href="<?=e(url('note-edit.php'))?>">Create your first note</a></div><?php endif;?>
+<?php require __DIR__.'/includes/footer.php';?>

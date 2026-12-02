@@ -1,0 +1,1 @@
+<?php require_once __DIR__.'/includes/bootstrap.php';require_login();if($_SERVER['REQUEST_METHOD']!=='POST'){redirect('notes.php');}verify_csrf();$id=(int)($_POST['id']??0);$q=db()->prepare('DELETE FROM notes WHERE id=? AND user_id=?');$q->execute([$id,current_user()['id']]);flash('success',$q->rowCount()?'Note deleted.':'Note not found.');redirect('notes.php');
